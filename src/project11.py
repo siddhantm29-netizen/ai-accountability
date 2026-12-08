@@ -3,6 +3,11 @@ import hashlib, json, re, zipfile, uuid, platform, importlib.metadata, os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+import os
+
+os.environ["PROJECT11_REVIEW_DIR"] = (
+    "/kaggle/input/datasets/siddhant22132/final-reviews"
+)
 try:
     from IPython.display import display
 except ImportError:

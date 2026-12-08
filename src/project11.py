@@ -3,11 +3,6 @@ import hashlib, json, re, zipfile, uuid, platform, importlib.metadata, os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-import os
-
-os.environ["PROJECT11_REVIEW_DIR"] = (
-    "/kaggle/input/datasets/siddhant22132/final-reviews"
-)
 try:
     from IPython.display import display
 except ImportError:
@@ -18,14 +13,15 @@ BOOTSTRAPS = int(os.environ.get('PROJECT11_BOOTSTRAPS','1000'))
 if BOOTSTRAPS < 1000: raise ValueError('Use at least 1000 bootstrap replicates for the final analysis.')
 NAME = 'AIID_Excel_Export-20261019.xlsx'
 EXPECTED_SHA256 = '41758b56b948f62f75385108977f58af8e1faefad03bb0203cda03b889660ae2'
-REVIEW_DIR = Path(os.environ.get('PROJECT11_REVIEW_DIR', '/kaggle/input/project11-human-review' if Path('/kaggle/input').exists() else 'data/review')).resolve()
-base = Path(os.environ.get('PROJECT11_OUTPUT_DIR','/kaggle/working' if Path('/kaggle/working').exists() else 'results')).resolve()
+# Repository layout: data/raw holds the AIID workbook, data/review the review CSVs, results/ the outputs.
+# ROOT is found by walking up from the working directory, so this runs from the repo root or from notebooks/.
+ROOT = next((d for d in [Path.cwd(), *Path.cwd().parents] if (d/'data').is_dir() and (d/'src').is_dir()), Path.cwd()).resolve()
+RAW_DIR = ROOT/'data'/'raw'
+REVIEW_DIR = Path(os.environ.get('PROJECT11_REVIEW_DIR', ROOT/'data'/'review')).expanduser().resolve()
+base = Path(os.environ.get('PROJECT11_OUTPUT_DIR', ROOT/'results')).expanduser().resolve()
 base.mkdir(parents=True,exist_ok=True)
-input_roots = [Path('/kaggle/input'), Path.cwd(), Path.cwd()/'upload']
-configured = os.environ.get('PROJECT11_DATA_PATH')
-found = [Path(configured).expanduser().resolve()] if configured else sorted({p.resolve() for root in input_roots if root.exists() for p in root.rglob(NAME)})
-if not found or not found[0].is_file(): raise FileNotFoundError(f'Attach the official public workbook {NAME}.')
-source = found[0]
+source = Path(os.environ.get('PROJECT11_DATA_PATH', RAW_DIR/NAME)).expanduser().resolve()
+if not source.is_file(): raise FileNotFoundError(f'Place the official public workbook {NAME} in {RAW_DIR} (see data/raw/README.md) or set PROJECT11_DATA_PATH.')
 sha256 = hashlib.sha256(source.read_bytes()).hexdigest()
 if sha256 != EXPECTED_SHA256: raise ValueError('Source differs from the audited snapshot. Audit and explicitly repin before proceeding.')
 run_id = uuid.uuid4().hex[:10]

@@ -13,13 +13,11 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/export_review_workbook.py /path/to/Final_Review_and_Scenarios.xlsx
-export PROJECT11_DATA_PATH=/absolute/path/to/AIID_Excel_Export-20261019.xlsx
-export PROJECT11_REVIEW_DIR="$PWD/data/review"
-export PROJECT11_OUTPUT_DIR="$PWD/results"
+# put AIID_Excel_Export-20261019.xlsx in data/raw/ first
 python src/project11.py
 ```
 
-For Windows activate `.venv\Scripts\activate` and set equivalent environment variables in PowerShell. To use Jupyter, launch it from the repository root with the same environment and open `notebooks/Project_11_Final_Code.ipynb`. For Kaggle, attach the source workbook and six CSVs, set PROJECT11_DATA_PATH and PROJECT11_REVIEW_DIR before running, and use `/kaggle/working` for output. The delivered notebook is unexecuted; the equivalent script was run for verification.
+By default the code reads the AIID workbook from `data/raw/`, the review CSVs from `data/review/`, and writes to `results/`. It finds the repository root on its own, so the script and the notebook work from the root or from `notebooks/`. To use other locations, set PROJECT11_DATA_PATH (workbook file), PROJECT11_REVIEW_DIR or PROJECT11_OUTPUT_DIR. On Windows, activate with `.venv\Scripts\activate`. For Jupyter, open `notebooks/Project_11_Final_Code.ipynb` in the same environment. On Kaggle, set those three variables to your attached input paths and `/kaggle/working`. The delivered notebook is unexecuted; the equivalent script was run for verification.
 
 The export script refuses to overwrite existing review CSVs. Export to a fresh directory with `--output PATH` when updating inputs, then point PROJECT11_REVIEW_DIR there. Extra workbook provenance columns are preserved. Raw data, review inputs, workbook files and results are excluded from git by default; review permissions and AIID terms before publishing derived data separately.
 
